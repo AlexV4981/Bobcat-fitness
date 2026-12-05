@@ -13,6 +13,7 @@ import { buildPlan, countDays, daysOf } from "../lib/workoutPlan";
  *   getWorkout(id)                    Read   one workout, or null
  *   createWorkout(workout)            Create from an AI Workout working copy
  *   createStarterWorkouts(plans)      Create several ready-made plans at once (starter kit)
+ *   createPlanWorkout({name,days,meta}) Create one hand-built workout (manual builder)
  *   updateWorkout(id, workout)        Update the whole workout (AI Workout page)
  *   updatePlanDays(row, {name, days}) Update a workout that has no session (starter kit / camera)
  *   setExerciseCompleted(row, id, b)  Update just one exercise's completed flag
@@ -105,6 +106,28 @@ export async function createStarterWorkouts(plans) {
   if (error) throw error;
 }
 
+// A hand-built workout is just a list of days (no editable session), like a starter-kit plan.
+// `days` should already be cleaned (cleanPlanDraft) and validated (validatePlanDraft).
+export async function createPlanWorkout({ name, days, meta }) {
+  await requireSession("save workouts");
+  const dates = days.map((d) => d.date).sort();
+  const { data, error } = await supabase
+    .from(TABLE)
+    .insert({
+      name,
+      start_date: dates[0],
+      end_date: dates[dates.length - 1],
+      plan_snapshot: days,
+      session: null,
+      meta,
+      ...progressColumns(days),
+    })
+    .select(COLUMNS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 export async function updateWorkout(id, w) {
   await requireSession("save workouts");
   const { data, error } = await supabase
@@ -164,3 +187,6 @@ export async function deleteWorkout(id) {
   if (error) throw error;
   if (!data?.length) throw new Error("That workout was already deleted.");
 }
+
+
+

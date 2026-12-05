@@ -47,8 +47,9 @@ const SAMPLE = withProgramIds(SAMPLE_PROGRAM);
  * Props:
  *   intent    { id, mode: "view" | "edit" } when the Workouts tab redirected here
  *   isGuest   guests can view sample; sign-in required for AI generation and saving
+ *   embedded  true when shown inside the Workouts hub, which supplies the page heading
  */
-export default function AIWorkoutPage({ intent = null, isGuest = false }) {
+export default function AIWorkoutPage({ intent = null, isGuest = false, embedded = false }) {
   const [rows, setRows] = useState([]); // saved workouts, database shape
   const [listError, setListError] = useState("");
   const [workout, setWorkout] = useState(SAMPLE); // the working copy shown on the right
@@ -277,13 +278,15 @@ export default function AIWorkoutPage({ intent = null, isGuest = false }) {
 
   return (
     <div className="aw">
-      <header className="brand">
-        <p className="eyebrow">
-          {new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}
-        </p>
-        <h1>Build a workout plan</h1>
-        <p className="sub">Multi-week programs or single workouts, built around your gear and your time.</p>
-      </header>
+      {!embedded && (
+        <header className="brand">
+          <p className="eyebrow">
+            {new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}
+          </p>
+          <h1>Build a workout plan</h1>
+          <p className="sub">Multi-week programs or single workouts, built around your gear and your time.</p>
+        </header>
+      )}
 
       <div className="wrap">
         <WorkoutForm onSubmit={build} loading={loading} error={error}>
@@ -356,3 +359,6 @@ export default function AIWorkoutPage({ intent = null, isGuest = false }) {
     </div>
   );
 }
+
+
+
