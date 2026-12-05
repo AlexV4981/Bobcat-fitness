@@ -10,12 +10,14 @@ import { useState } from "react";
  * library. CameraPage also calls this itself as a fallback, so it still works
  * standalone.
  */
-export default function useCameraProgress(initialExercise = "Squat") {
+export default function useCameraProgress(initialExercise = "Squat", initialPlanExerciseId = null) {
+  const [planExerciseId, setPlanExerciseId] = useState(initialPlanExerciseId);
   const [currentExercise, setCurrentExercise] = useState(initialExercise);
   const [repCount, setRepCount] = useState(0);
   const [recordingError, setRecordingError] = useState("");
   const [cameraSession, setCameraSession] = useState(0);
   return {
+    planExerciseId, setPlanExerciseId,
     currentExercise, setCurrentExercise,
     repCount, setRepCount,
     recordingError, setRecordingError,

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import CameraPage from "../Camera/CameraPage";
 import useCameraProgress from "../Camera/useCameraProgress";
+import { firstPendingExercise, trackingMovement } from "../lib/scheduledSession.js";
 import ExercisesPage from "../Exercises/ExercisesPage";
 import "./ExerciseHub.css";
 
@@ -34,10 +35,11 @@ const VIEWS = [
   { key: "library", label: "Exercises" },
 ];
 
-export default function ExerciseHub({ initialView = "camera", history, onSaveSet, onNavigate, session }) {
+export default function ExerciseHub({ initialView = "camera", history, onSaveSet, onNavigate, session, onPlanExerciseComplete }) {
   const [view, setView] = useState(initialView);
   const [libraryOpened, setLibraryOpened] = useState(initialView === "library");
-  const progress = useCameraProgress();
+  const initialExercise = firstPendingExercise(session);
+  const progress = useCameraProgress(initialExercise ? trackingMovement(initialExercise.name) : "Squat", initialExercise?.id ?? null);
 
   const tabRefs = useRef({});
 
@@ -102,6 +104,7 @@ export default function ExerciseHub({ initialView = "camera", history, onSaveSet
             onSaveSet={onSaveSet}
             onNavigate={onNavigate}
             session={session}
+            onPlanExerciseComplete={onPlanExerciseComplete}
             progress={progress}
           />
         )}

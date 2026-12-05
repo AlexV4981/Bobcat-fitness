@@ -2,6 +2,7 @@ import { useState } from "react";
 import BrowserCamera from "../components/LiveForm/BrowserCamera";
 import { logCompletedSet } from "../lib/workoutLog";
 import useCameraProgress from "./useCameraProgress";
+import { firstPendingExercise, trackingMovement, linkedSetContext } from "../lib/scheduledSession.js";
 import "./CameraPage.css";
 
 //keep the workout layout while the camera worker handles pose tracking in the browser
@@ -15,35 +16,67 @@ const EXERCISE_OPTIONS = [
 // `progress` (from useCameraProgress) is optional. ExerciseHub passes it in so the
 // rep count and selected movement survive this page being unmounted; without it
 // the page keeps that state itself, exactly as before.
-export default function CameraPage({ history = [], onSaveSet, session, onNavigate, progress }) {
-  const ownProgress = useCameraProgress();
+export default function CameraPage({ history = [], onSaveSet, session, onNavigate, progress, onPlanExerciseComplete }) {
+  const initialExercise = firstPendingExercise(session);
+  const ownProgress = useCameraProgress(initialExercise ? trackingMovement(initialExercise.name) : "Squat", initialExercise?.id ?? null);
   const {
+    planExerciseId, setPlanExerciseId,
     currentExercise, setCurrentExercise,
     repCount, setRepCount,
     recordingError, setRecordingError,
     cameraSession, setCameraSession,
   } = progress ?? ownProgress;
   const [saving, setSaving] = useState(false);
+  const scheduledExercise = session?.exercises?.find((exercise) => exercise.id === planExerciseId);
+  const context = linkedSetContext(session, planExerciseId);
+  const sessionBlocked = Boolean(session && !context);
 
-  const incrementReps = () => setRepCount((count) => count + 1);
+  const selectScheduledExercise = (id) => {
+    const next = session.exercises.find((exercise) => exercise.id === id);
+    if (!next || next.completed || saving) return;
+    if (repCount > 0 && !window.confirm("Discard the unsaved reps for this exercise?")) return;
+    setPlanExerciseId(id);
+    setCurrentExercise(trackingMovement(next.name));
+    setRepCount(0);
+    setRecordingError("");
+    setCameraSession((value) => value + 1);
+  };
+
+  const incrementReps = () => { if (!saving && !sessionBlocked) setRepCount((count) => count + 1); };
   const decrementReps = () => setRepCount((count) => Math.max(0, count - 1));
 
   const handleFinishWorkout = async () => {
-    if (repCount === 0 || saving) return;
+    if (repCount === 0 || saving || sessionBlocked) return;
     const record = {
-      id: Date.now(), exercise: currentExercise, reps: repCount,
+      id: Date.now(), exercise: scheduledExercise?.name ?? currentExercise, reps: repCount,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
-    //save the session entry before the account request so a failed request cannot lose the set
     setSaving(true);
     setRecordingError("");
-    setCameraSession((value) => value + 1);
-    onSaveSet?.(record);
-    setRepCount(0);
+    // Freestyle keeps its original local-history fallback; a scheduled set
+    // stays unsaved until its account insert succeeds.
+    if (!context) {
+      onSaveSet?.(record);
+      setRepCount(0);
+      setCameraSession((value) => value + 1);
+    }
     try {
-      await logCompletedSet({ exercise: currentExercise, reps: record.reps, session });
+      const result = await logCompletedSet({ exercise: record.exercise, reps: record.reps, session: context });
+      if (context) {
+        onSaveSet?.(record);
+        setRepCount(0);
+        setCameraSession((value) => value + 1);
+        if (result.exerciseCompleted || result.setNumber >= Number(scheduledExercise.sets)) {
+          onPlanExerciseComplete?.(context.runId, context.planExerciseId);
+        }
+        if (result.progressError) {
+          setRecordingError("Set saved, but workout progress could not sync. Return to Workouts to review progress before continuing: " + result.progressError);
+        }
+      }
     } catch (error) {
-      setRecordingError(`Set saved in session history, but not to your account: ${error.message}`);
+      setRecordingError(context
+        ? "Could not save this scheduled set. Your reps are retained so you can retry: " + error.message
+        : "Set saved in session history, but not to your account: " + error.message);
     } finally {
       setSaving(false);
     }
@@ -54,7 +87,8 @@ export default function CameraPage({ history = [], onSaveSet, session, onNavigat
       <header className="page-header">
         <div>
           <p className="page-header-date">Live workout space</p>
-          <h1 className="page-header-title">{currentExercise} Training</h1>
+          <h1 className="page-header-title">{scheduledExercise?.name ?? currentExercise} Training</h1>
+          {session && <p className="cam-tracking-status">{session.planName} · {session.date}</p>}
         </div>
       </header>
 
@@ -73,7 +107,21 @@ export default function CameraPage({ history = [], onSaveSet, session, onNavigat
         </section>
 
         <section className="card cam-tracker">
-          <div className="cam-field">
+          {session ? (
+            <div className="cam-field">
+              <label className="cam-label" htmlFor="cam-plan-exercise">Scheduled exercise</label>
+              <select id="cam-plan-exercise" className="cam-select" value={planExerciseId ?? ""} disabled={saving} onChange={(e) => selectScheduledExercise(e.target.value)}>
+                {session.exercises.map((exercise) => (
+                  <option key={exercise.id} value={exercise.id} disabled={exercise.completed && exercise.id !== planExerciseId}>{exercise.name}{exercise.completed ? " (complete)" : ""}</option>
+                ))}
+              </select>
+              {scheduledExercise && <p className="cam-tracking-status">Target: {scheduledExercise.sets} sets × {scheduledExercise.reps}{scheduledExercise.completed ? " · complete" : ""}</p>}
+              <button type="button" className="cam-btn cam-btn--ghost" disabled={saving} onClick={() => {
+                if (!repCount || window.confirm("Discard unsaved reps and return to Workouts?")) onNavigate?.("workouts");
+              }}>Back to Workouts</button>
+              {sessionBlocked && <p className="cam-tracking-status">Choose an unfinished exercise or return to Workouts.</p>}
+            </div>
+          ) : <div className="cam-field">
             <label className="cam-label" htmlFor="cam-exercise">Select Target Movement</label>
             <select
               id="cam-exercise"
@@ -89,7 +137,7 @@ export default function CameraPage({ history = [], onSaveSet, session, onNavigat
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
-          </div>
+          </div>}
 
           <div className="cam-counter" role="status" aria-live="polite">
             <div className="cam-counter-label">Reps Completed</div>
@@ -106,14 +154,14 @@ export default function CameraPage({ history = [], onSaveSet, session, onNavigat
           </p>}
 
           <div className="cam-actions">
-            <button type="button" className="cam-btn cam-btn--primary" disabled={saving} onClick={incrementReps}>
+            <button type="button" className="cam-btn cam-btn--primary" disabled={saving || sessionBlocked} onClick={incrementReps}>
               ＋ Count Rep
             </button>
             <button type="button" className="cam-btn cam-btn--ghost" disabled={!repCount || saving} onClick={decrementReps}>
               － Undo
             </button>
           </div>
-          <button type="button" className="cam-btn cam-btn--save" disabled={!repCount || saving} onClick={handleFinishWorkout}>
+          <button type="button" className="cam-btn cam-btn--save" disabled={!repCount || saving || sessionBlocked} onClick={handleFinishWorkout}>
             {saving ? "Saving…" : "Save Completed Set"}
           </button>
 
