@@ -1,6 +1,7 @@
 import { useState } from "react";
 import BrowserCamera from "../components/LiveForm/BrowserCamera";
 import { logCompletedSet } from "../lib/workoutLog";
+import useCameraProgress from "./useCameraProgress";
 import "./CameraPage.css";
 
 //keep the workout layout while the camera worker handles pose tracking in the browser
@@ -11,12 +12,18 @@ const EXERCISE_OPTIONS = [
   { value: "Sit-Up", label: "Sit-ups" },
 ];
 
-export default function CameraPage({ history = [], onSaveSet, session, onNavigate }) {
-  const [currentExercise, setCurrentExercise] = useState("Squat");
-  const [repCount, setRepCount] = useState(0);
-  const [recordingError, setRecordingError] = useState("");
+// `progress` (from useCameraProgress) is optional. ExerciseHub passes it in so the
+// rep count and selected movement survive this page being unmounted; without it
+// the page keeps that state itself, exactly as before.
+export default function CameraPage({ history = [], onSaveSet, session, onNavigate, progress }) {
+  const ownProgress = useCameraProgress();
+  const {
+    currentExercise, setCurrentExercise,
+    repCount, setRepCount,
+    recordingError, setRecordingError,
+    cameraSession, setCameraSession,
+  } = progress ?? ownProgress;
   const [saving, setSaving] = useState(false);
-  const [cameraSession, setCameraSession] = useState(0);
 
   const incrementReps = () => setRepCount((count) => count + 1);
   const decrementReps = () => setRepCount((count) => Math.max(0, count - 1));
