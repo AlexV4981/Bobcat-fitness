@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { aiRequestHeaders } from '../lib/aiAuth.js';
 import { SAMPLE_WORKOUT } from '../AIWorkout/lib/sample';
 import { useDeviceMode } from '../hooks/useDeviceMode';
+import './AIDietingHeader.css';
 
 function summarizeWPO(wpo) {
   if (!wpo) return null;
@@ -259,106 +260,36 @@ export default function AIDietingPage({ userGoal = 'Build Endurance' }) {
         boxSizing: 'border-box',
       }}
     >
-      <header
-        style={{
-          borderBottom: '1px solid rgba(0,0,0,0.08)',
-          paddingBottom: '1.25rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          flexWrap: 'wrap',
-          gap: '1rem',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: '1 1 240px' }}>
-          <h1
-            style={{
-              margin: isMobile ? '0.25rem 0' : '1rem',
-              fontSize: isMobile ? '1.65rem' : '2.25rem',
-              fontWeight: '700',
-              letterSpacing: '-0.025em',
-              color: '#1a202c',
-            }}
-          >
-            🥗 AI Dieting Nutrition Console
-          </h1>
-          <p style={{ margin: '0.35rem 0 0 0', opacity: 0.8, fontSize: isMobile ? '0.95rem' : '1.05rem', color: '#2d3748' }}>
-            Coordinate live machine learning optimization profiles with macro parameter charts instantly.
-          </p>
+      <header className="aid-head">
+        <div className="aid-head-text">
+          <p className="aid-eyebrow">Nutrition · Plans and macros</p>
+          <h1 className="aid-title">AI Dieting Nutrition Console</h1>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center', width: isMobile ? '100%' : 'auto' }}>
-          <button
-            type="button"
-            onClick={handleImportFromApp}
-            style={{
-              flex: isMobile ? '1 1 calc(50% - 0.25rem)' : '0 0 auto',
-              padding: '0.55rem 0.85rem',
-              borderRadius: '8px',
-              border: '1px solid #3182ce',
-              background: '#ebf8ff',
-              color: '#2b6cb0',
-              fontWeight: '600',
-              cursor: 'pointer',
-              fontSize: '0.85rem',
-            }}
-          >
+        <div className="aid-head-actions">
+          <button type="button" className="aid-btn aid-btn--ghost" onClick={handleImportFromApp}>
             📥 Import Active WPO
           </button>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            style={{
-              flex: isMobile ? '1 1 calc(50% - 0.25rem)' : '0 0 auto',
-              padding: '0.55rem 0.85rem',
-              borderRadius: '8px',
-              border: '1px solid rgba(0,0,0,0.15)',
-              background: '#fff',
-              color: '#1a202c',
-              fontWeight: '600',
-              cursor: 'pointer',
-              fontSize: '0.85rem',
-            }}
-          >
+          <button type="button" className="aid-btn aid-btn--ghost" onClick={() => fileInputRef.current?.click()}>
             📂 Upload WPO (.json)
           </button>
           <input ref={fileInputRef} type="file" accept=".json" onChange={handleUploadWpoFile} style={{ display: 'none' }} />
           <button
             type="button"
+            className="aid-btn aid-btn--primary"
             disabled={!importedWpo || loading}
             onClick={() => sendQueryToBackend('Build a complete 7-day diet plan based on my imported workout plan and fitness goal.')}
-            style={{
-              flex: isMobile ? '1 1 calc(50% - 0.25rem)' : '0 0 auto',
-              padding: '0.55rem 0.85rem',
-              borderRadius: '8px',
-              border: 'none',
-              background: importedWpo ? '#38a169' : '#cbd5e0',
-              color: '#fff',
-              fontWeight: '600',
-              cursor: importedWpo ? 'pointer' : 'not-allowed',
-              fontSize: '0.85rem',
-            }}
           >
             ⚡ Build Diet From WPO
           </button>
-          <button
-            type="button"
-            onClick={handleExportDPO}
-            style={{
-              flex: isMobile ? '1 1 calc(50% - 0.25rem)' : '0 0 auto',
-              padding: '0.55rem 0.85rem',
-              borderRadius: '8px',
-              border: 'none',
-              background: '#2d3748',
-              color: '#fff',
-              fontWeight: '600',
-              cursor: 'pointer',
-              fontSize: '0.85rem',
-            }}
-          >
+          <button type="button" className="aid-btn aid-btn--ghost" onClick={handleExportDPO}>
             📤 Export DPO (.json)
           </button>
         </div>
+
+        <p className="aid-subtitle">
+          Coordinate live machine learning optimization profiles with macro parameter charts instantly.
+        </p>
       </header>
 
       <div
@@ -578,3 +509,5 @@ export default function AIDietingPage({ userGoal = 'Build Endurance' }) {
     </div>
   );
 }
+
+

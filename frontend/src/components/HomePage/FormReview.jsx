@@ -16,7 +16,7 @@
 export default function FormReview() {
   // TODO(api): replace scores/note and swap the figures for real pose snapshots via GET /api/form/latest
   return (
-    <section className="card card--tint-peach">
+    <section className="card card--tint-peach form-review">
       <div className="card-header">
         <h3>Form review</h3>
         <a href="#form-history" className="link">Full history</a>

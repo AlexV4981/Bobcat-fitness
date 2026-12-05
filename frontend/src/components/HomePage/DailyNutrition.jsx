@@ -24,20 +24,19 @@ function ringDashOffset(value, max, circumference) {
 /**
  * DailyNutrition
  * ---------------------------------------------------------------------------
- * Calorie progress ring, protein/carbs/fats bars, and a recommended-next-meal
- * suggestion banner.
+ * Calorie progress ring and protein/carbs/fats bars.
  *
- * Data source: calorieGoal, calorieCurrent, MACROS, and the suggestion copy
- * are all mock. Replace with GET /api/nutrition/today for the totals, and a
- * recommendation endpoint (e.g. GET /api/nutrition/suggestions) for the
- * banner.
+ * Data source: calorieGoal, calorieCurrent and MACROS are mock. Replace with
+ * GET /api/nutrition/today.
  *
- * Props: none.
+ * @param {Object} props
+ * @param {(page: string) => void} [props.onNavigate] - App-level navigation
+ *   ("Open nutrition" goes to the AI Diet page).
  */
 
 
-export default function DailyNutrition() {
-  // TODO(api): replace calorie/macro totals and the suggestion with GET /api/nutrition/today
+export default function DailyNutrition({ onNavigate }) {
+  // TODO(api): replace calorie/macro totals with GET /api/nutrition/today
   const calorieGoal = 2100;
   const calorieCurrent = 1420;
   const circumference = 2 * Math.PI * 54;
@@ -47,7 +46,9 @@ export default function DailyNutrition() {
     <section className="card">
       <div className="card-header">
         <h3>Daily nutrition</h3>
-        <a href="#food-log" className="link">View food log</a>
+        <button type="button" className="link" onClick={() => onNavigate?.("AI Dieting")}>
+          Open nutrition
+        </button>
       </div>
 
       <div className="nutrition-body">
@@ -89,13 +90,6 @@ export default function DailyNutrition() {
         </div>
       </div>
 
-      <div className="suggestion">
-        <span className="suggestion-icon" aria-hidden="true">🥗</span>
-        <div>
-          <p className="suggestion-title">Recommended next: chicken burrito bowl</p>
-          <p className="suggestion-meta">High protein, no tomato · 540 kcal · matches your preferences</p>
-        </div>
-      </div>
     </section>
   );
 }

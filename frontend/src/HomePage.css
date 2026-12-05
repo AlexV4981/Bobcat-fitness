@@ -210,21 +210,6 @@
 
 /* ---------- Grid ---------- */
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.col-main,
-.col-side {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -289,6 +274,7 @@
 }
 
 .hero-title {
+  color: inherit;
   font-family: "Space Grotesk", sans-serif;
   font-size: clamp(24px, 4vw, 30px);
   font-weight: 600;
@@ -450,69 +436,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.suggestion {
-  margin-top: 20px;
-  background: var(--tint-green);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.suggestion-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--surface);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.suggestion-title {
-  font-weight: 600;
-  font-size: 14px;
-  margin: 0 0 2px;
-}
-
-.suggestion-meta {
-  font-size: 12px;
-  color: var(--ink-soft);
-  margin: 0;
-}
-
 /* ---------- At a glance ---------- */
-
-.sync-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--bg);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
-.sync-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4CAF50;
-}
 
 .glance-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 0;
 }
 
 .glance-item {
-  background: var(--bg);
-  border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 0 20px;
+  border-left: 1px solid var(--border);
+}
+
+.glance-item:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.glance-item:last-child {
+  padding-right: 0;
 }
 
 .glance-label {
@@ -538,6 +481,142 @@
   color: #3F8C4C;
 }
 
+/* ---------- Page layout ---------- */
+
+.home-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home-row {
+  display: grid;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.home-row--top {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+}
+
+.home-row--mid {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+/* Plain-text label in a card header (e.g. "Weekly preview", "Get started"). */
+.card-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* `.link` is an <a> elsewhere; this lets it also style a <button>. */
+button.link {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ---------- At a glance: form-guides shortcut ---------- */
+
+.glance-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  background: var(--tint-green);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+/* ---------- Get started ---------- */
+
+.getstarted .card-header {
+  margin-bottom: 10px;
+}
+
+.getstarted-intro {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.getstarted-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.getstarted-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+
+.getstarted-step:first-child {
+  border-top: none;
+}
+
+.getstarted-num {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border-radius: 50%;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.getstarted-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.getstarted-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.getstarted-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.btn-chip {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-chip:hover {
+  background: var(--accent);
+}
+
 /* ---------- Side cards ---------- */
 
 .card--tint-green { background: var(--tint-green); border-color: transparent; }
@@ -545,103 +624,19 @@
 .card--tint-peach { background: var(--tint-peach); border-color: transparent; }
 .card--tint-amber { background: var(--tint-amber); border-color: transparent; }
 
-.best-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.best-item {
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.best-rank {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--hero-bg);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
+.form-review {
   display: grid;
-  place-items: center;
-  flex-shrink: 0;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: center;
 }
 
-.best-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
+.form-review .card-header {
+  grid-column: 1 / -1;
 }
 
-.best-title {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.best-subtitle {
-  font-size: 11px;
-  color: var(--ink-soft);
-}
-
-.best-value {
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.spotlight-label {
-  display: block;
-  font-size: 12px;
-  color: var(--ink-soft);
-  margin: 4px 0 6px;
-}
-
-.spotlight-select {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 18px;
-}
-
-.spotlight-body {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.spotlight-value {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 36px;
-  font-weight: 700;
+.form-review .form-note {
   margin: 0;
-  line-height: 1;
-}
-
-.spotlight-caption {
-  margin: 4px 0 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.spotlight-bars {
-  width: 90px;
-  height: 60px;
 }
 
 .form-compare {
@@ -683,25 +678,20 @@
   color: var(--ink);
 }
 
-.sparkline {
-  width: 100%;
-  height: 100px;
-  display: block;
-}
-
-.sparkline-axis {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--ink-soft);
-  margin-top: 6px;
-}
-
 /* ---------- Responsive & Mobile Mode ---------- */
 
 @media (max-width: 1080px) {
-  .grid {
+  .home-row--top,
+  .home-row--mid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-review .form-note {
+    margin-top: 16px;
   }
 }
 
@@ -781,8 +771,20 @@
     gap: 12px;
   }
 
-  .glance-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .glance-item {
+    padding: 0 10px;
+  }
+
+  .glance-value {
+    font-size: 22px;
+  }
+
+  .glance-note {
+    font-size: 11px;
+  }
+
+  .getstarted-step {
+    gap: 10px;
   }
 
   .macro-row {
