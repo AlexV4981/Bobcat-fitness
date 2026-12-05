@@ -5,8 +5,7 @@ import Sidebar from './components/HomePage/Sidebar';
 import LoginPage from './LoginPage';
 import ProfilePage from './ProfilePage';
 import WorkoutSchedulePage from "./WorkoutSchedule/WorkoutSchedulePage";
-import ExercisesPage from "./Exercises/ExercisesPage";
-import CameraPage from './Camera/CameraPage';
+import ExerciseHub from './ExerciseHub/ExerciseHub';
 import AboutUsPage from './AboutUsPage';
 import AIDietingPage from './AIDieting/AIDietingPage'; 
 import AIWorkoutPage from './AIWorkout/AIWorkoutPage';
@@ -107,7 +106,7 @@ export default function App() {
       <div className="home">
         <Sidebar activePage="camera" onNavigate={navigate} onLogout={handleLogout} />
         <main className="content">
-          <CameraPage history={workoutHistory} onSaveSet={handleSaveSet} onNavigate={navigate} />
+          <ExerciseHub history={workoutHistory} onSaveSet={handleSaveSet} onNavigate={navigate} />
         </main>
       </div>
     );
@@ -137,10 +136,13 @@ export default function App() {
     );
   }
   if (page === 'exercises') {
+    // The library now lives behind the Exercise page's toggle; this route opens it directly.
     return (
       <div className="home">
-        <Sidebar activePage="exercises" onNavigate={navigate} onLogout={handleLogout} />
-        <ExercisesPage />
+        <Sidebar activePage="camera" onNavigate={navigate} onLogout={handleLogout} />
+        <main className="content">
+          <ExerciseHub initialView="library" history={workoutHistory} onSaveSet={handleSaveSet} onNavigate={navigate} />
+        </main>
       </div>
     );
   }
