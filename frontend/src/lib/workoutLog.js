@@ -63,7 +63,15 @@ export async function logCompletedSet({ exercise, reps, session }) {
   });
   if (error) throw error;
 
-  if (linkedToPlan) await refreshRunProgress(runId, planExerciseId, setNumber);
+  // The set insert has already succeeded. Do not tell the caller to retry
+  // the insert if only the subsequent progress update fails.
+  if (!linkedToPlan) return { setNumber, exerciseCompleted: false };
+  try {
+    const exerciseCompleted = await refreshRunProgress(runId, planExerciseId, setNumber);
+    return { setNumber, exerciseCompleted };
+  } catch (error) {
+    return { setNumber, exerciseCompleted: false, progressError: error.message };
+  }
 }
 
 // Ticks the exercise off once all of its planned sets are logged, then
@@ -75,7 +83,10 @@ async function refreshRunProgress(runId, planExerciseId, setsLogged) {
     .eq("id", runId)
     .single();
   if (error) throw error;
-  if (!Array.isArray(run?.plan_snapshot)) return; // not the days-array shape
+  if (!Array.isArray(run?.plan_snapshot)) throw new Error("Workout plan is unavailable.");
+  if (!run.plan_snapshot.some((day) => day.exercises?.some((ex) => ex.id === planExerciseId))) {
+    throw new Error("Scheduled exercise no longer exists.");
+  }
 
   const days = run.plan_snapshot.map((day) => ({
     ...day,
@@ -103,6 +114,7 @@ async function refreshRunProgress(runId, planExerciseId, setsLogged) {
     })
     .eq("id", runId);
   if (updateError) throw updateError;
+  return all.some((ex) => ex.id === planExerciseId && ex.completed);
 }
 
 

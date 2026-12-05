@@ -14,12 +14,15 @@ import WorkoutOptionsMenu from "../components/WorkoutCrud/WorkoutOptionsMenu";
 import ConfirmDialog from "../components/WorkoutCrud/ConfirmDialog";
 import StarterKitDialog from "./StarterKitDialog";
 import PlanEditor from "./PlanEditor";
+import PillToggle from "./PillToggle";
+import WeeklySchedule from "./WeeklySchedule";
+import ManualWorkoutBuilder from "./ManualWorkoutBuilder";
+import AIWorkoutPage from "../AIWorkout/AIWorkoutPage";
 import { createStarterWorkouts, deleteWorkout, listWorkouts, setExerciseCompleted, updatePlanDays } from "../services/workoutService";
 import { instantiateStarter, STARTER_PLANS } from "../lib/starterPlans";
 import { cleanPlanDraft, daysOf, draftFromPlan, localToday, toSchedulePlan, validatePlanDraft } from "../lib/workoutPlan";
 import { useDeviceMode } from "../hooks/useDeviceMode";
 import "./WorkoutSchedulePage.css";
-import { useVoiceDictation } from "../hooks/useVoiceDictation.js";
 
 const CHART_COLORS = {
   green: "#768e5b",
@@ -29,6 +32,23 @@ const CHART_COLORS = {
   axisLine: "#E4E4DE",
   grid: "#F0F0EC",
 };
+
+const CURRENT_PLAN_KEY = "bobcat.currentPlanId";
+const readCurrentId = () => {
+  try { return localStorage.getItem(CURRENT_PLAN_KEY); } catch { return null; }
+};
+const writeCurrentId = (id) => {
+  try { localStorage.setItem(CURRENT_PLAN_KEY, id); } catch { /* storage might be disabled */ }
+};
+
+const VIEW_OPTIONS = [
+  { value: "mine", label: "My workouts" },
+  { value: "create", label: "Create workout" },
+];
+const CREATE_OPTIONS = [
+  { value: "manual", label: "Manual" },
+  { value: "ai", label: "AI generator" },
+];
 
 function toDate(d) {
   return new Date(`${d}T00:00:00`);
@@ -187,8 +207,9 @@ function ExercisePanel({ days, today, onToggle }) {
 export default function WorkoutSchedulePage({
   today = localToday(),
   onToggleExercise,
-  onOpenWorkout,
-  onNavigate,
+  onStartSession,
+  initialView = "mine", // "mine" | "create"
+  initialCreateMode = "manual", // "manual" | "ai"
   isGuest = false,
 }) {
   const { isMobile } = useDeviceMode();
@@ -208,16 +229,16 @@ export default function WorkoutSchedulePage({
   const [addingStarter, setAddingStarter] = useState(false);
   const [starterError, setStarterError] = useState("");
 
-  const [aiPrompt, setAiPrompt] = useState("");
-  const { isListening, voiceError, toggleVoice } = useVoiceDictation((transcript) => {
-    setAiPrompt((previous) => [previous.trim(), transcript].filter(Boolean).join(" "));
-  });
-  const [messages, setMessages] = useState([
-    {
-      sender: "ai",
-      text: "Hello! I'm your AI Workout Assistant. Tell me your target goals, muscle groups, or training styles to construct or edit presets!",
-    },
-  ]);
+  // Hub state: which top pill is on, and which create mode. The create screens stay mounted once
+  // opened (just hidden) so a half-built workout isn't lost when you flip back to My workouts.
+  const [view, setView] = useState(initialView);
+  const [createMode, setCreateMode] = useState(initialCreateMode);
+  const [seen, setSeen] = useState(() => ({
+    manual: initialView === "create" && initialCreateMode === "manual",
+    ai: initialView === "create" && initialCreateMode === "ai",
+  }));
+  const [aiIntent, setAiIntent] = useState(null); // { id, mode } to open a saved workout in the generator
+  const [currentId, setCurrentId] = useState(readCurrentId);
 
   useEffect(() => {
     let active = true;
@@ -230,12 +251,66 @@ export default function WorkoutSchedulePage({
     };
   }, []);
 
+  // Workouts saved on the create screens are picked up when you come back to My workouts.
+  const refresh = () =>
+    listWorkouts()
+      .then((r) => {
+        setRows(r);
+        setLoadError("");
+      })
+      .catch((err) => setLoadError(err.message || "Couldn't load your workouts."));
+
+  const go = (nextView, nextMode = createMode) => {
+    if (nextView === "mine" && view !== "mine") refresh();
+    if (nextView === "create") setSeen((prev) => ({ ...prev, [nextMode]: true }));
+    if (nextView === "create" && nextMode !== "ai") setAiIntent(null);
+    setView(nextView);
+    setCreateMode(nextMode);
+  };
+
   const plans = useMemo(() => rows.map((r) => toSchedulePlan(r, today)), [rows, today]);
 
   const activePlan = useMemo(
     () => plans.find((p) => p.id === selectedPlanId),
     [plans, selectedPlanId]
   );
+
+  // The plan the weekly schedule shows: the one you picked, else the most relevant unfinished plan.
+  const currentPlan = useMemo(
+    () =>
+      plans.find((p) => p.id === currentId) ??
+      plans.find((p) => p.status === "In Progress") ??
+      plans.find((p) => p.status === "Active") ??
+      plans.find((p) => p.status === "Upcoming") ??
+      plans[0] ??
+      null,
+    [plans, currentId]
+  );
+
+  const makeCurrent = (id) => {
+    setCurrentId(id);
+    writeCurrentId(id);
+  };
+
+  const startSession = (plan, day) =>
+    onStartSession?.({
+      runId: plan.id,
+      planName: plan.name,
+      date: day.date,
+      exercises: day.exercises.map((e) => ({
+        id: e.id,
+        name: e.name,
+        sets: e.sets,
+        reps: e.reps,
+        completed: Boolean(e.completed),
+      })),
+    });
+
+  const handleManualSaved = (row) => {
+    setRows((prev) => [row, ...prev.filter((r) => r.id !== row.id)]);
+    makeCurrent(row.id);
+    setView("mine");
+  };
 
   const burnupData = useMemo(() => buildBurnupSeries(activePlan), [activePlan]);
   const stats = useMemo(() => planStats(activePlan), [activePlan]);
@@ -287,11 +362,19 @@ export default function WorkoutSchedulePage({
     setEditError("");
   };
   const editPlan = (plan) => {
-    if (plan.editable) return onOpenWorkout?.(plan.id, "edit");
+    if (plan.editable) return openInGenerator(plan.id, "edit");
     setSelectedPlanId(plan.id);
     beginEdit(plan);
   };
-  const openPlan = (plan) => onOpenWorkout?.(plan.id, "view");
+  const openInGenerator = (id, mode = "view") => {
+    setAiIntent({ id, mode });
+    setSelectedPlanId(null);
+    setEditDraft(null);
+    setSeen((prev) => ({ ...prev, ai: true }));
+    setCreateMode("ai");
+    setView("create");
+  };
+  const openPlan = (plan) => openInGenerator(plan.id, "view");
 
   const editDirty = Boolean(editDraft) && JSON.stringify(editDraft) !== editOriginal;
   const cancelEdit = () => {
@@ -379,31 +462,44 @@ export default function WorkoutSchedulePage({
     }
   };
 
-  const handleAiSubmit = (e) => {
-    e.preventDefault();
-    if (!aiPrompt.trim()) return;
-
-    const userMsg = aiPrompt;
-    setMessages((prev) => [...prev, { sender: "user", text: userMsg }]);
-    setAiPrompt("");
-
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: "ai",
-          text: `I've analyzed "${userMsg}". Would you like me to auto-generate a new workout preset icon for your grid?`,
-        },
-      ]);
-    }, 700);
-  };
-
   const todayIndex = burnupData.findIndex((d) => d.date >= today);
   const todayLabel = todayIndex >= 0 ? burnupData[todayIndex].dateLabel : null;
 
+  const inDetail = view === "mine" && Boolean(selectedPlanId && activePlan);
+
   return (
     <div className="ws-page" data-device={isMobile ? "mobile" : "desktop"}>
-      {selectedPlanId && activePlan ? (
+      {!inDetail && (
+        <div className="ws-hub-top">
+          <header className="ws-hub-head">
+            <p className="ws-eyebrow">Training · Plans and schedule</p>
+            <h1 className="ws-hub-title">{view === "mine" ? "Your workouts" : "Create a workout"}</h1>
+            <p className="ws-subtitle">
+              {view === "mine"
+                ? "Your schedule and saved routines in one place."
+                : "Pick your own exercises, or let the AI generator build a plan for you."}
+            </p>
+          </header>
+          <div className="ws-hub-pills">
+            {view === "create" && (
+              <PillToggle
+                label="Create mode"
+                options={CREATE_OPTIONS}
+                value={createMode}
+                onChange={(m) => go("create", m)}
+              />
+            )}
+            <PillToggle
+              label="Workouts view"
+              options={VIEW_OPTIONS}
+              value={view}
+              onChange={(v) => go(v)}
+            />
+          </div>
+        </div>
+      )}
+
+      {inDetail ? (
         <div className="ws-detail-view">
           <button type="button" className="ws-back-btn" onClick={leaveDetail}>
             ← Back to Workout Presets Grid
@@ -527,75 +623,48 @@ export default function WorkoutSchedulePage({
             )}
           </div>
         </div>
-      ) : (
-        <div className={`ws-dashboard-layout ${isMobile ? "ws-dashboard-layout--mobile" : ""}`}>
-          <section className="ws-ai-section">
-            <header className="ws-header">
-              <span className="ws-badge">AI Assistant</span>
-              <h1 className="ws-header-title">AI Planner</h1>
-              <p className="ws-subtitle">Consult your coach to structure workout plans & routines.</p>
-            </header>
-
-            <div className="ws-card ws-ai-card">
-              <div className="ws-chat-messages">
-                {messages.map((m, idx) => (
-                  <div
-                    key={idx}
-                    className={`ws-chat-bubble ${
-                      m.sender === "ai" ? "ws-chat-ai" : "ws-chat-user"
-                    }`}
-                  >
-                    {m.sender === "ai" && <div className="ws-chat-avatar">🤖</div>}
-                    <div className="ws-chat-text">{m.text}</div>
-                  </div>
-                ))}
-              </div>
-
-              <form onSubmit={handleAiSubmit} className="ws-chat-form">
-                <button
-                  type="button"
-                  onClick={toggleVoice}
-                  title={isListening ? "Stop voice input" : "Voice input for workout suggestions"}
-                  aria-label={isListening ? "Stop voice input for workout suggestions" : "Start voice input for workout suggestions"}
-                  aria-pressed={isListening}
-                  style={{
-                    padding: "0 0.85rem",
-                    height: "40px",
-                    backgroundColor: isListening ? "#e53e3e" : "#edf2f7",
-                    color: isListening ? "#fff" : "#1a202c",
-                    border: "1px solid rgba(0,0,0,0.12)",
-                    borderRadius: "8px",
-                    fontWeight: "600",
-                    cursor: "pointer",
-                  }}
-                >
-                  {isListening ? "🛑" : "🎤"}
-                </button>
-                <input
-                  type="text"
-                  placeholder="Ask AI for workout suggestions..."
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                />
-                <button type="submit" className="ws-send-btn">Send</button>
-              </form>
-              {voiceError && <p className="ws-error" role="alert">{voiceError}</p>}
-            </div>
-          </section>
+      ) : view === "mine" ? (
+        <div className="ws-dashboard-layout ws-dashboard-layout--hub">
+          <div className="ws-left-col">
+            {currentPlan ? (
+              <WeeklySchedule
+                key={currentPlan.id}
+                plan={currentPlan}
+                today={today}
+                onStartSession={startSession}
+                onNewPlan={() => go("create", "manual")}
+              />
+            ) : (
+              <section className="ws-card ws-sched ws-sched--empty">
+                <h2 className="ws-sched-title">Weekly schedule</h2>
+                <p className="ws-subtitle">
+                  {loading
+                    ? "Loading your schedule…"
+                    : "Your current plan's week will show up here once you have a workout."}
+                </p>
+                {!loading && !isGuest && (
+                  <button type="button" className="ws-open-btn" onClick={() => go("create", "manual")}>
+                    Create a workout
+                  </button>
+                )}
+              </section>
+            )}
+          </div>
 
           <section className="ws-presets-section">
-            <header className="ws-header ws-section-head">
+            <header className="ws-section-head ws-saved-head">
               <div>
-                <span className="ws-badge">Workouts</span>
-                <h1 className="ws-header-title">My Workouts</h1>
-                <p className="ws-subtitle">Open a workout to see its progress and exercise log, or use ⋯ to edit or delete it.</p>
+                <h2 className="ws-sched-title">Saved workouts</h2>
+                <p className="ws-subtitle">Open a workout for its progress and log, or use ⋯ to edit or delete it.</p>
               </div>
               <div className="ws-section-actions">
-                <button type="button" className="ws-open-btn" onClick={() => onNavigate?.("ai-workout")}>
-                  + AI workout
-                </button>
+                {plans.length > 0 && (
+                  <span className="ws-saved-count">
+                    {plans.length} plan{plans.length === 1 ? "" : "s"}
+                  </span>
+                )}
                 {!isGuest && (
-                  <button type="button" className="ws-open-btn" onClick={openStarter} disabled={allStartersAdded && !loading}>
+                  <button type="button" className="ws-open-btn ws-open-btn--ghost" onClick={openStarter} disabled={allStartersAdded && !loading}>
                     {allStartersAdded && !loading ? "Starter kit added" : "+ Starter kit"}
                   </button>
                 )}
@@ -618,9 +687,9 @@ export default function WorkoutSchedulePage({
                   <p>Guests can't save workouts. Sign in to build and keep your plans.</p>
                 ) : (
                   <>
-                    <p>No workouts yet. Build your own with AI, or start from a ready-made plan.</p>
+                    <p>No workouts yet. Build your own by hand or with AI, or start from a ready-made plan.</p>
                     <div className="ws-empty-actions">
-                      <button type="button" className="ws-open-btn" onClick={() => onNavigate?.("ai-workout")}>
+                      <button type="button" className="ws-open-btn" onClick={() => go("create", "ai")}>
                         Build one with the AI generator →
                       </button>
                       <button type="button" className="ws-open-btn ws-open-btn--ghost" onClick={openStarter}>
@@ -644,9 +713,13 @@ export default function WorkoutSchedulePage({
                     <div className="ws-preset-top">
                       <div className="ws-preset-icon">{plan.icon}</div>
                       <div className="ws-preset-top-actions">
-                        <span className={`ws-status-badge ws-status-badge--${plan.status.toLowerCase().replace(" ", "-")}`}>
-                          {plan.status}
-                        </span>
+                        {plan.id === currentPlan?.id ? (
+                          <span className="ws-current-chip">Current plan</span>
+                        ) : (
+                          <span className={`ws-status-badge ws-status-badge--${plan.status.toLowerCase().replace(" ", "-")}`}>
+                            {plan.status}
+                          </span>
+                        )}
                         <WorkoutOptionsMenu
                           label={`Options for ${plan.name}`}
                           onEdit={() => editPlan(plan)}
@@ -678,6 +751,18 @@ export default function WorkoutSchedulePage({
                       </div>
                       <div className="ws-preset-count">
                         {s.done} / {s.total} completed
+                        {plan.id !== currentPlan?.id && (
+                          <button
+                            type="button"
+                            className="ws-make-current"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              makeCurrent(plan.id);
+                            }}
+                          >
+                            Make current
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -685,6 +770,17 @@ export default function WorkoutSchedulePage({
               })}
             </div>
           </section>
+        </div>
+      ) : null}
+
+      {seen.manual && (
+        <div className="ws-create" hidden={!(view === "create" && createMode === "manual")}>
+          <ManualWorkoutBuilder isGuest={isGuest} onSaved={handleManualSaved} />
+        </div>
+      )}
+      {seen.ai && (
+        <div className="ws-create ws-create--ai" hidden={!(view === "create" && createMode === "ai")}>
+          <AIWorkoutPage embedded intent={aiIntent} isGuest={isGuest} />
         </div>
       )}
 
@@ -710,3 +806,5 @@ export default function WorkoutSchedulePage({
     </div>
   );
 }
+
+

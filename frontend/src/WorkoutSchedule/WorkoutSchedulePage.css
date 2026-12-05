@@ -1102,3 +1102,598 @@
     flex: 1 1 auto;
   }
 }
+
+
+
+/* ==========================================================================
+   Workouts hub: header, pill toggles, weekly schedule, create screens
+   ========================================================================== */
+
+.ws-hub-top {
+  max-width: 1400px;
+  margin: 0 auto 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ws-eyebrow {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ws-muted-strong);
+}
+
+.ws-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ws-accent);
+}
+
+.ws-hub-title {
+  margin: 6px 0 4px;
+  font-size: clamp(28px, 5vw, 36px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ws-ink);
+}
+
+/* ---------- Pill toggle ---------- */
+
+.ws-pills {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  max-width: 100%;
+}
+
+.ws-pill {
+  border: 0;
+  background: transparent;
+  color: var(--ws-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ws-pill:hover {
+  background: var(--ws-tint-peach);
+}
+
+.ws-pill[aria-selected="true"] {
+  background: var(--ws-hero-bg);
+  color: var(--ws-accent);
+}
+
+.ws-pill:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+.ws-pills--sm .ws-pill {
+  font-size: 13px;
+  padding: 7px 15px;
+}
+
+/* ---------- My workouts layout: schedule left, icon grid right ---------- */
+
+.ws-dashboard-layout--hub {
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .ws-dashboard-layout--hub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ws-left-col {
+  min-width: 0;
+}
+
+.ws-saved-head {
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.ws-saved-head .ws-subtitle {
+  margin-top: 2px;
+}
+
+.ws-saved-count {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ws-muted);
+}
+
+.ws-current-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: var(--ws-tint-green);
+  color: #2e4d10;
+  white-space: nowrap;
+}
+
+.ws-make-current {
+  float: right;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ws-hero-bg);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ws-make-current:hover {
+  color: var(--ws-orange);
+}
+
+/* ---------- Weekly schedule ---------- */
+
+.ws-sched {
+  padding: 22px;
+}
+
+.ws-sched--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ws-sched-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ws-sched-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ws-ink);
+}
+
+.ws-sched-plan {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ws-muted);
+  overflow-wrap: anywhere;
+}
+
+.ws-sched-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ws-muted-strong);
+  white-space: nowrap;
+}
+
+.ws-sched-nav button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ws-sched-nav button:hover {
+  border-color: var(--ws-accent);
+}
+
+.ws-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ws-day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 108px;
+  padding: 10px 2px 8px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: #f2ebdf;
+  color: var(--ws-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-day-cell:hover {
+  border-color: var(--ws-accent);
+}
+
+.ws-day-cell:focus-visible {
+  outline: 2px solid var(--ws-hero-bg);
+  outline-offset: 2px;
+}
+
+.ws-day-cell-dow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ws-muted-strong);
+}
+
+.ws-day-cell-num {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.ws-day-cell.is-today .ws-day-cell-num {
+  box-shadow: inset 0 0 0 2px var(--ws-orange);
+}
+
+.ws-day-cell-label {
+  font-size: 10.5px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ws-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 0 2px;
+}
+
+.ws-day-cell.is-rest {
+  background: #f6f1e8;
+}
+
+.ws-day-cell.is-rest .ws-day-cell-label {
+  opacity: 0.7;
+}
+
+.ws-day-dot {
+  margin-top: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.ws-day-cell.is-done .ws-day-dot {
+  background: var(--ws-green);
+}
+
+.ws-day-cell.is-missed .ws-day-dot {
+  background: var(--ws-orange);
+}
+
+.ws-day-cell.is-open .ws-day-dot {
+  background: var(--ws-grey-line);
+}
+
+.ws-day-cell.is-selected {
+  background: var(--ws-accent);
+  border-color: var(--ws-hero-bg);
+  box-shadow: 0 2px 8px rgba(71, 26, 26, 0.18);
+}
+
+.ws-day-cell.is-selected .ws-day-cell-label,
+.ws-day-cell.is-selected .ws-day-cell-dow {
+  color: var(--ws-hero-bg);
+}
+
+.ws-sched-detail {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f2ebdf;
+}
+
+.ws-sched-detail-title {
+  font-size: 15px;
+  color: var(--ws-ink);
+}
+
+.ws-sched-detail-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ws-muted);
+}
+
+.ws-sched-ex {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(71, 26, 26, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ws-sched-ex li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ws-muted-strong);
+}
+
+.ws-sched-ex li span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-sched-ex li span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-sched-ex li.is-done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.ws-sched-ex .ws-sched-more {
+  color: var(--ws-muted);
+  font-weight: 600;
+}
+
+.ws-sched-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Create screens ---------- */
+
+.ws-create {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.ws-create[hidden] {
+  display: none;
+}
+
+.ws-create-toggle {
+  margin-bottom: 18px;
+}
+
+.ws-create-manual {
+  max-width: 880px;
+}
+
+.ws-create-manual .ws-editor {
+  height: min(640px, calc(100dvh - 260px));
+}
+
+.ws-create--ai .aw {
+  padding-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+  .ws-pill {
+    padding: 9px 16px;
+  }
+
+  .ws-sched {
+    padding: 16px;
+  }
+
+  .ws-day-cell {
+    min-height: 96px;
+  }
+}
+
+
+/* ==========================================================================
+   Compact pass: pills share a line with the title
+   ========================================================================== */
+
+.ws-page {
+  padding: 18px 24px 24px;
+}
+
+.ws-hub-top {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+
+.ws-hub-head {
+  min-width: 0;
+}
+
+.ws-hub-title {
+  margin: 2px 0 0;
+  font-size: clamp(24px, 3.6vw, 30px);
+}
+
+.ws-hub-head .ws-subtitle {
+  margin-top: 2px;
+}
+
+.ws-hub-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-hub-pills .ws-pills {
+  align-self: auto;
+}
+
+.ws-pill {
+  padding: 8px 16px;
+  font-size: 13.5px;
+}
+
+.ws-dashboard-layout {
+  gap: 20px;
+}
+
+.ws-sched {
+  padding: 18px;
+}
+
+.ws-sched-head {
+  margin-bottom: 12px;
+}
+
+.ws-day-cell {
+  min-height: 92px;
+  padding: 8px 2px 6px;
+}
+
+.ws-sched-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+
+.ws-sched-actions {
+  margin-top: 12px;
+}
+
+.ws-saved-head {
+  margin-bottom: 12px;
+}
+
+.ws-presets-grid {
+  gap: 14px;
+}
+
+.ws-preset-card {
+  padding: 16px;
+}
+
+.ws-preset-top {
+  margin-bottom: 10px;
+}
+
+.ws-preset-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-make-current {
+  float: none;
+  order: 2;
+}
+
+.ws-create-manual .ws-editor {
+  height: min(640px, calc(100dvh - 200px));
+}
+
+@media (max-width: 768px) {
+  .ws-page {
+    padding: 14px 14px 20px;
+  }
+
+  .ws-hub-top {
+    gap: 10px;
+  }
+}
+
+/* ==========================================================================
+   Phone layout: title on the left, skinny pills stacked on the right of the
+   same row (instead of wrapping onto their own line)
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .ws-hub-top {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .ws-hub-head {
+    flex: 1 1 auto;
+  }
+
+  .ws-hub-head .ws-eyebrow,
+  .ws-hub-head .ws-subtitle {
+    display: none;
+  }
+
+  .ws-hub-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.15;
+  }
+
+  .ws-hub-pills {
+    flex: 0 0 auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .ws-pills {
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .ws-pills .ws-pill {
+    padding: 4px 11px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  /* "2 plans" + Starter kit share one row instead of a full-width button */
+  .ws-saved-head .ws-section-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ws-saved-head .ws-section-actions .ws-open-btn {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+  }
+}

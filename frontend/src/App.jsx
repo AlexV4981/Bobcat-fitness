@@ -5,8 +5,7 @@ import Sidebar from './components/HomePage/Sidebar';
 import LoginPage from './LoginPage';
 import ProfilePage from './ProfilePage';
 import WorkoutSchedulePage from "./WorkoutSchedule/WorkoutSchedulePage";
-import ExercisesPage from "./Exercises/ExercisesPage";
-import CameraPage from './Camera/CameraPage';
+import ExerciseHub from './ExerciseHub/ExerciseHub';
 import AboutUsPage from './AboutUsPage';
 import AIDietingPage from './AIDieting/AIDietingPage'; 
 import AIWorkoutPage from './AIWorkout/AIWorkoutPage';
@@ -23,6 +22,18 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const [page, setPage] = useState('profile');
   const [workoutHistory, setWorkoutHistory] = useState([]);
+  const [scheduledSession, setScheduledSession] = useState(null);
+  const startSession = (session) => {
+    if (!session?.runId || !session.exercises?.some((exercise) => !exercise.completed)) return;
+    setScheduledSession(session);
+    setPage('camera');
+  };
+  const completeScheduledExercise = (runId, exerciseId) => {
+    setScheduledSession((current) => current?.runId === runId ? {
+      ...current,
+      exercises: current.exercises.map((exercise) => exercise.id === exerciseId ? { ...exercise, completed: true } : exercise),
+    } : current);
+  };
   const handleSaveSet = (record) => setWorkoutHistory((prev) => [record, ...prev]);
 
   // Set when the Workouts tab redirects to the AI Workout page: { id, mode: 'view' | 'edit' }.
@@ -30,11 +41,8 @@ export default function App() {
   const [workoutIntent, setWorkoutIntent] = useState(null);
   const navigate = (next) => {
     setWorkoutIntent(null);
+    setScheduledSession(null);
     setPage(next);
-  };
-  const openWorkout = (id, mode = 'view') => {
-    setWorkoutIntent({ id, mode });
-    setPage('ai-workout');
   };
 
   // same `user` shape your pages already consume
@@ -66,6 +74,7 @@ export default function App() {
 
   const handleLogout = async () => {
     await signOut();
+    setWorkoutHistory([]);
     navigate('home');
   };
 
@@ -107,7 +116,7 @@ export default function App() {
       <div className="home">
         <Sidebar activePage="camera" onNavigate={navigate} onLogout={handleLogout} />
         <main className="content">
-          <CameraPage history={workoutHistory} onSaveSet={handleSaveSet} onNavigate={navigate} />
+          <ExerciseHub history={workoutHistory} onSaveSet={handleSaveSet} onNavigate={navigate} session={scheduledSession} onPlanExerciseComplete={completeScheduledExercise} />
         </main>
       </div>
     );
@@ -118,8 +127,7 @@ export default function App() {
         <Sidebar activePage="workouts" onNavigate={navigate} onLogout={handleLogout} />
         <main className="content">
           <WorkoutSchedulePage
-            onOpenWorkout={openWorkout}
-            onNavigate={navigate}
+            onStartSession={startSession}
             isGuest={user.isGuest}
           />
         </main>
@@ -137,10 +145,13 @@ export default function App() {
     );
   }
   if (page === 'exercises') {
+    // The library now lives behind the Exercise page's toggle; this route opens it directly.
     return (
       <div className="home">
-        <Sidebar activePage="exercises" onNavigate={navigate} onLogout={handleLogout} />
-        <ExercisesPage />
+        <Sidebar activePage="camera" onNavigate={navigate} onLogout={handleLogout} />
+        <main className="content">
+          <ExerciseHub initialView="library" history={workoutHistory} onSaveSet={handleSaveSet} onNavigate={navigate} />
+        </main>
       </div>
     );
   }

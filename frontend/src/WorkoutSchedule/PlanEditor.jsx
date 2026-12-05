@@ -144,9 +144,19 @@ function DayEditor({ day, scrollRef, catalog, onChange, onRemove }) {
  * Day-by-day editor for a workout. It is a fixed-height panel: the title and the
  * Save / Cancel buttons stay put and only the middle scrolls, so the page never grows
  * or jumps while you add exercises. Props: draft ({ name, days }), onChange(draft),
- * onSave, onCancel, saving, error.
+ * onSave, onCancel, saving, error, plus optional title / saveLabel / cancelLabel.
  */
-export default function PlanEditor({ draft, onChange, onSave, onCancel, saving = false, error = "" }) {
+export default function PlanEditor({
+  draft,
+  onChange,
+  onSave,
+  onCancel,
+  saving = false,
+  error = "",
+  title = "Edit workout",
+  saveLabel = "Save changes",
+  cancelLabel = "Cancel",
+}) {
   const scrollRef = useRef(null);
   const catalog = useExerciseList(); // one load shared by every exercise picker in the editor
 
@@ -165,15 +175,15 @@ export default function PlanEditor({ draft, onChange, onSave, onCancel, saving =
   };
 
   return (
-    <section className="ws-card ws-editor" aria-label="Edit workout">
+    <section className="ws-card ws-editor" aria-label={title}>
       <div className="ws-editor-bar">
-        <h2 className="ws-exercises-title">Edit workout</h2>
+        <h2 className="ws-exercises-title">{title}</h2>
         <div className="ws-editor-actions">
           <button type="button" className="ws-open-btn ws-open-btn--ghost" onClick={onCancel} disabled={saving}>
-            Cancel
+            {cancelLabel}
           </button>
           <button type="button" className="ws-open-btn" onClick={onSave} disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? "Saving…" : saveLabel}
           </button>
         </div>
       </div>
@@ -213,3 +223,6 @@ export default function PlanEditor({ draft, onChange, onSave, onCancel, saving =
     </section>
   );
 }
+
+
+

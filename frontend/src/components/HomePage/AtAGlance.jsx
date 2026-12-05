@@ -1,23 +1,25 @@
 /**
  * AtAGlance
  * ---------------------------------------------------------------------------
- * Three-stat summary row (workouts completed, total reps, form score) plus a
- * "Synced today" status pill.
+ * Three-stat summary row (workouts completed, total reps, form score) and a
+ * shortcut to the form guides.
  *
  * Data source: all three stats and the sync status are mock. Replace with
  * GET /api/stats/summary; the "+N this week" / "On track" notes should come
  * from the same payload (e.g. a `delta` field per stat).
  *
- * Props: none.
+ * @param {Object} props
+ * @param {(page: string) => void} [props.onNavigate] - App-level navigation
+ *   (the "Open form guides" link goes to the exercise library).
  */
 
-export default function AtAGlance() {
+export default function AtAGlance({ onNavigate }) {
   // TODO(api): replace with GET /api/stats/summary
   return (
     <section className="card">
       <div className="card-header">
         <h3>At a glance</h3>
-        <span className="sync-pill"><span className="sync-dot" /> Synced today</span>
+        <span className="card-meta">Weekly preview</span>
       </div>
       <div className="glance-grid">
         <div className="glance-item">
@@ -35,6 +37,12 @@ export default function AtAGlance() {
           <p className="glance-value">88%</p>
           <p className="glance-note glance-note--up">+6 points</p>
         </div>
+      </div>
+      <div className="glance-cta">
+        <span>Want to improve a movement?</span>
+        <button type="button" className="link" onClick={() => onNavigate?.("exercises")}>
+          Open form guides →
+        </button>
       </div>
     </section>
   );

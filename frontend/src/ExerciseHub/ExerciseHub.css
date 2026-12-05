@@ -1,0 +1,130 @@
+/* Exercise hub: the Camera | Exercises toggle. Uses the shared tokens from
+   HomePage.css (--surface, --border, --hero-bg, --accent, --ink-soft, ...).
+
+   Layout: the toggle is pinned to the hub's top-right corner so it shares the
+   title row of whichever page is showing (it never gets a row of its own).
+   Each page's title row reserves matching room on the right via
+   --hub-toggle-w, so text can't run underneath it. */
+
+.hub {
+  --hub-toggle-w: 232px;
+  --hub-toggle-gap: 16px;
+  position: relative;
+}
+
+.hub-toggle {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  z-index: 2;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: var(--hub-toggle-w);
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+}
+
+/* The sliding pill behind the selected option. */
+.hub-toggle-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: var(--hero-bg);
+  border-radius: 999px;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+}
+
+.hub-toggle[data-active="library"] .hub-toggle-thumb {
+  transform: translateX(100%);
+}
+
+.hub-toggle-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.hub-toggle-btn:hover {
+  color: var(--ink);
+}
+
+.hub-toggle-btn[aria-selected="true"] {
+  color: var(--accent);
+}
+
+.hub-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hub-panel[hidden] {
+  display: none;
+}
+
+/* Keep the title row clear of the toggle. The exercise detail header sits
+   below its "All exercises" button, so it doesn't need the gutter. */
+.hub .page-header:not(.ex-detail-header) {
+  padding-right: calc(var(--hub-toggle-w) + var(--hub-toggle-gap));
+  align-items: center;
+}
+
+/* Titles shrink a little on narrow screens so "Push-Up Training" fits beside the toggle. */
+.hub .page-header-title {
+  font-size: clamp(20px, 5.4vw, 28px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-toggle-thumb,
+  .hub-toggle-btn {
+    transition: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .hub {
+    --hub-toggle-w: 168px;
+    --hub-toggle-gap: 12px;
+  }
+
+  .hub-toggle-btn {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  /* HomePage.css stacks .page-header into a column on mobile; keep the titles
+     and toggle on one row (the toggle is out of flow, so this only trims gaps). */
+  .hub .page-header:not(.ex-detail-header) {
+    align-items: flex-start;   /* column layout here: keep titles left-aligned */
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+}
+
+/* Very small phones (<= 360px): trim the toggle so it clears the detail view's
+   "All exercises" button. */
+@media (max-width: 360px) {
+  .hub {
+    --hub-toggle-w: 152px;
+  }
+
+  .hub-toggle-btn {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}

@@ -35,6 +35,8 @@ jobs:
         run: npm ci
       - name: Test server-side AI gateway
         run: node --test server/aiGateway.test.js
+      - name: Test scheduled workout session mapping
+        run: node --test src/lib/scheduledSession.test.js
       - name: Check serverless handler syntax
         run: |
           node --check functions/api/ai-diet.js

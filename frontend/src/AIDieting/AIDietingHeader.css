@@ -1,0 +1,128 @@
+/* AI Dieting page header: same look as the Workouts page header (eyebrow, big title,
+   one-line subtitle, pill buttons) laid out as one long row. */
+
+.aid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+.aid-head-text {
+  min-width: 0;
+}
+
+.aid-eyebrow {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3f403a;
+}
+
+.aid-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: #dbb15b;
+}
+
+.aid-title {
+  margin: 2px 0 0;
+  font-size: clamp(24px, 3.6vw, 30px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0f100e;
+  white-space: nowrap;
+}
+
+.aid-subtitle {
+  order: 3;
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 14px;
+  color: #55564f;
+}
+
+.aid-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.aid-btn {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+
+.aid-btn--ghost {
+  background: transparent;
+  color: #471a1a;
+  border: 1.5px solid #471a1a;
+}
+
+.aid-btn--ghost:hover {
+  background: #f6eef0;
+}
+
+.aid-btn--primary {
+  background: #471a1a;
+  color: #dbb15b;
+  border: 1.5px solid #471a1a;
+}
+
+.aid-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.aid-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.aid-btn:focus-visible {
+  outline: 2px solid #dbb15b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .aid-eyebrow,
+  .aid-subtitle {
+    display: none;
+  }
+
+  .aid-title {
+    white-space: normal;
+    font-size: 22px;
+  }
+
+  .aid-head {
+    gap: 10px;
+  }
+
+  .aid-head-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aid-btn {
+    padding: 7px 10px;
+    font-size: 12.5px;
+    white-space: normal;
+  }
+}
